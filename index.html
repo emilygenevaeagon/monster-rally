@@ -1,9 +1,24 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Monster Rally • Multiplication Arcade</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#141529;color:#fff9ea;font:17px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:22px 16px 50px}header,.split{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #45445c;padding-bottom:14px;font:bold 14px monospace;letter-spacing:1px}header b{color:#a2f09c}h1{font:1000 clamp(42px,8vw,84px)/.95 system-ui;letter-spacing:-.07em;margin:25px 0 20px;text-transform:uppercase}h1 span{color:#bb9aff}h2{font-size:25px;margin:0 0 12px;letter-spacing:-.04em}p{margin:8px 0 14px;color:#dedbea}.stage{position:relative;border:3px solid #787293;border-radius:16px;overflow:hidden;background:#254959}canvas{width:100%;display:block;image-rendering:pixelated}.bar{background:#242338;padding:10px 16px;font:bold 14px monospace;display:flex;justify-content:space-between;gap:8px}.panel{background:#24243b;border:1px solid #49465e;border-radius:14px;padding:20px;margin-top:14px}.options{display:flex;gap:14px;flex-wrap:wrap;align-items:end}label{display:grid;gap:5px;font-size:14px;font-weight:700}button,select,input{font:inherit;border-radius:8px;border:1px solid #78738e;background:#32324b;color:white;padding:10px;min-height:44px}button{cursor:pointer;font-weight:800}button.primary{background:#b7f692;color:#192c21;border-color:#b7f692;padding-inline:22px}button:hover{filter:brightness(1.12)}:focus-visible{outline:3px solid #ffd473;outline-offset:2px}#fact{font-size:clamp(32px,6vw,54px);font-weight:900}input{width:96px;background:#18182b;font-size:24px}form{display:flex;gap:12px;align-items:center;flex-wrap:wrap}#msg{color:#ffdf91;font-weight:650}[hidden]{display:none!important}small{color:#c6bfd8}
+
+.workshop{display:grid;grid-template-columns:minmax(160px,.8fr) minmax(0,1.4fr);gap:20px;align-items:center}
+.portrait{background:radial-gradient(ellipse at center,#554775,#26263e 74%);border:1px solid #615973;border-radius:12px}
+#portrait{width:100%;height:210px;object-fit:contain}
+.parts{display:flex;flex-direction:column;gap:11px}
+.part-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.part-row strong{font-size:14px}.arrows,.swatches{display:flex;align-items:center;gap:5px}
+.arrows output{min-width:84px;text-align:center;font-weight:700}
+.arrows button{padding:0;width:44px;font-size:21px}
+.swatches button{width:44px;height:44px;background:transparent;border:0;padding:6px}
+.swatches i{display:block;height:28px;border-radius:50%;background:var(--tone);border:3px solid transparent}
+.swatches [aria-pressed=true] i{outline:2px solid white;border-color:#202035}
+.launch{margin-top:14px;border-top:1px solid #504a62;padding-top:14px;display:flex;align-items:end;justify-content:space-between;gap:10px}
+#garage{margin-bottom:14px}#garage h2{margin:0 0 14px}main:has(#garage:not([hidden])) .stage{display:none}
+@media(max-width:570px){.workshop{grid-template-columns:1fr;gap:12px}#portrait{height:164px}.panel{padding:16px}.swatches{gap:1px}h1{margin:14px 0}.parts{gap:5px}}
 </style><main><header><b>✦ POCKET ARCADE</b><span id="trophy"></span></header><h1>Monster <span>Rally</span></h1>
 <section class="stage" aria-label="Moonlit mountain race course"><canvas id="map" width="420" height="146" aria-hidden="true"></canvas><div class="bar"><span id="you">YOU · START</span><span id="cpu">BYTE · START</span></div></section>
-<section class="panel" id="garage"><h2>Build your monster</h2><p>Race Byte to the flag. Each correct answer moves you one stone. Three clean answers in a row earn a boost!</p><div class="options"><label>Monster<select id="body"><option>Sprout</option><option>Hornling</option><option>Bunny</option></select></label><label>Color<select id="color"><option value="#97fa93">Lime</option><option value="#ffa1bd">Berry</option><option value="#9cdeff">Glacier</option><option value="#d1a3ff">Grape</option></select></label><label>Practice<select id="table"><option value="mix">Mixed 0–12</option></select></label><button id="start" class="primary">Start race ▶</button></div></section>
+<section class="panel" id="garage"><h2>Monster workshop</h2><div class="workshop"><div class="portrait"><canvas id="portrait" width="216" height="160" role="img" aria-label="Your monster"></canvas></div><div class="parts" id="parts"></div></div><div class="launch"><label>Practice<select id="table"><option value="mix">Mixed 0–12</option></select></label><button id="start" class="primary">Start race ▶</button></div></section>
 <section id="race" class="panel" hidden><div class="split"><h2>Your move</h2><small id="streak"></small></div><form id="quiz"><label id="fact" for="answer"></label><input id="answer" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" required autocomplete="off"><button class="primary">Go ▶</button><button type="button" id="hint">Hint</button></form><p role="status" id="msg"></p></section>
 <section id="finish" class="panel" hidden><h2 id="result"></h2><p id="stats"></p><button class="primary" id="again">Race again ▶</button> <button id="edit">Garage</button></section></main>
 <script>
@@ -12,19 +27,69 @@ const shades=['#6c529e','#927bb3','#547884'];let pos=0,bot=0,turn=0,run=0,first=
 try{saved=JSON.parse(localStorage.monsterRally||'{}')||{}}catch{}
 function save(){try{localStorage.monsterRally=JSON.stringify(saved)}catch{}}
 for(let i=0;i<=12;i++)el('table').add(new Option(i+' times table',i));
-for(const id of ['color','body','table']){if([...el(id).options].some(o=>o.value===saved[id]))el(id).value=saved[id];el(id).onchange=()=>{saved[id]=el(id).value;save();draw()}}
+const options={head:['Sprout','Hornling','Bunny','Cyclops'],body:['Puff','Scales','Robot'],legs:['Boots','Talons','Tentacles']};
+const palette={Lime:'#97fa93',Berry:'#ffa1bd',Glacier:'#9cdeff',Grape:'#d1a3ff',Gold:'#ffd577'};
+const design={head:'Sprout',body:'Puff',legs:'Boots',hair:'Berry',skin:'Lime'};
+if(options.head.includes(saved.body))design.head=saved.body;
+for(const [name,value] of Object.entries(palette))if(value===saved.color)design.skin=name;
+for(const key of Object.keys(design)){
+ const allowed=options[key]||Object.keys(palette);
+ if(allowed.includes(saved.design?.[key]))design[key]=saved.design[key];
+}
+if([...el('table').options].some(o=>o.value===saved.table))el('table').value=saved.table;
+el('table').onchange=()=>{saved.table=el('table').value;save()};
+function choose(key,value){design[key]=value;saved.design={...design};save();updateWorkshop();draw()}
+for(const [key,title] of Object.entries({head:'Head',body:'Body',legs:'Legs',hair:'Hair color',skin:'Body color'})){
+ const row=document.createElement('div');row.className='part-row';row.innerHTML='<strong>'+title+'</strong>';const picker=document.createElement('div');row.append(picker);el('parts').append(row);
+ if(options[key]){
+ picker.className='arrows';
+ for(const step of [-1,0,1]){
+ if(!step){const value=document.createElement('output');value.id='value-'+key;picker.append(value);continue}
+ const btn=document.createElement('button');btn.textContent=step<0?'‹':'›';btn.setAttribute('aria-label',(step<0?'Previous ':'Next ')+title.toLowerCase());btn.onclick=()=>{const list=options[key];choose(key,list[(list.indexOf(design[key])+step+list.length)%list.length])};picker.append(btn)
+ }
+ }else{
+ picker.className='swatches';
+ for(const [name,color] of Object.entries(palette)){const btn=document.createElement('button');btn.title=title+' · '+name;btn.setAttribute('aria-label',title+': '+name);btn.dataset.group=key;btn.dataset.name=name;btn.style.setProperty('--tone',color);btn.innerHTML='<i></i>';btn.onclick=()=>choose(key,name);picker.append(btn)}
+ }
+}
+function updateWorkshop(){for(const key of Object.keys(options))el('value-'+key).textContent=design[key];for(const button of document.querySelectorAll('[data-group]'))button.setAttribute('aria-pressed',design[button.dataset.group]===button.dataset.name);el('portrait').setAttribute('aria-label',design.skin+' monster with '+design.hair+' hair, '+design.head+' head, '+design.body+' body and '+design.legs+' legs')}
+updateWorkshop();
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
 function poly(points,c){ctx.fillStyle=c;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
-function monster(x,y,c,kind){ctx.save();ctx.translate(x,y);rect(-8,-13,17,12,'#222239');rect(-6,-15,13,16,'#222239');rect(-7,-12,15,10,c);rect(-5,-14,11,13,c);rect(-5,-1,4,3,'#312642');rect(3,-1,4,3,'#312642');if(kind==='Bunny'){rect(-5,-22,3,9,c);rect(3,-22,3,9,c)}else if(kind==='Sprout'){rect(0,-19,2,5,'#228863');rect(-4,-21,5,3,'#84eb85');rect(2,-23,5,4,'#84eb85')}else{poly([[-7,-13],[-6,-20],[-2,-14]],'#ffe197');poly([[3,-14],[7,-20],[8,-13]],'#ffe197')}rect(-4,-10,3,4,'#312642');rect(3,-10,3,4,'#312642');rect(-1,-5,3,1,'#312642');ctx.restore()}
-function point(i){return [22+i*31,Math.round(99+15*Math.sin(i*.74))]}
+const rival={head:'Hornling',body:'Robot',legs:'Boots',hair:'Gold',skin:'Peach'};
+function monster(g,x,y,scale,look){
+ const ink='#282036',skin=palette[look.skin]||'#ffaa77',hair=palette[look.hair];
+ g.save();g.translate(x,y);g.scale(scale,scale);g.lineJoin='round';g.lineCap='round';
+ function shape(path,color,stroke=1.5){const p=new Path2D(path);g.fillStyle=color;g.fill(p);if(stroke){g.strokeStyle=ink;g.lineWidth=stroke;g.stroke(p)}}
+ function oval(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,2*Math.PI);g.fill()}
+ oval(0,0,17,2.5,'#25243b66');
+ for(const side of [-1,1]){g.save();g.scale(side,1);
+ if(look.legs==='Boots')shape('M4 -12 L11 -12 L12 -5 Q18 -5 17 -1 L4 -1 Z','#796689');
+ if(look.legs==='Talons')shape('M5 -13 L11 -13 L10 -5 L16 -4 L18 0 L12 -2 L12 0 L6 -2 L5 0 L4 -4 Z','#f1c87b');
+ if(look.legs==='Tentacles')shape('M2 -13 L12 -12 Q10 -1 16 -6 Q19 -10 19 -6 Q20 4 10 1 Q5 0 5 -5 Q5 1 1 1 Z',skin);
+ g.restore()}
+ if(look.body==='Puff')shape('M-9 -27 Q-17 -26 -15 -21 Q-22 -17 -16 -13 Q-18 -8 -10 -8 Q-5 -4 0 -8 Q8 -4 12 -9 Q21 -9 16 -16 Q21 -22 13 -23 Q14 -29 6 -27 Z',skin);
+ if(look.body==='Scales'){shape('M-9 -27 L-16 -26 L-14 -22 L-20 -19 L-15 -17 L-18 -13 L-12 -12 Q0 -2 12 -12 L18 -13 L15 -17 L20 -19 L14 -22 L16 -26 L9 -27 Z',skin);for(const dx of [-7,0,7])shape('M'+(dx-3)+' -17 q3 5 6 0','#ffffff66',0)}
+ if(look.body==='Robot'){shape('M-13 -27 H13 L16 -23 V-12 L12 -8 H-12 L-16 -12 V-23 Z',skin);shape('M-7 -20 H7 V-13 H-7 Z','#4a4765');oval(-3,-16,1.5,1.5,'#ffdd88');oval(3,-16,1.5,1.5,'#b5eaf4')}
+ if(look.head==='Bunny'){shape('M-11 -37 Q-21 -62 -13 -59 Q-7 -55 -5 -39 Z',skin);shape('M3 -38 Q4 -62 11 -61 Q16 -57 9 -38 Z',skin)}
+ if(look.head==='Hornling'){shape('M-9 -36 Q-20 -39 -19 -50 Q-15 -44 -7 -43 Z','#ffda96');shape('M9 -36 Q20 -39 19 -50 Q15 -44 7 -43 Z','#ffda96')}
+ shape(look.head==='Cyclops'?'M-12 -24 Q-21 -29 -11 -43 Q0 -52 11 -43 Q21 -28 12 -24 Q0 -19 -12 -24 Z':'M-12 -24 Q-19 -28 -15 -38 Q-13 -45 0 -45 Q14 -45 16 -36 Q19 -25 10 -23 Q0 -20 -12 -24 Z',skin);
+ shape('M-10 -41 Q-13 -47 -7 -47 L-8 -52 Q-2 -52 1 -46 Q5 -51 11 -48 Q10 -42 6 -40 Q2 -38 -1 -42 Q-6 -38 -10 -41 Z',hair);
+ if(look.head==='Sprout')shape('M-1 -47 Q-11 -58 -15 -53 Q-10 -46 -2 -47 Q4 -59 14 -56 Q9 -46 0 -46 Z',hair);
+ for(const dx of (look.head==='Cyclops'?[0]:[-7,7])){const r=look.head==='Cyclops'?6:3.7;oval(dx,-33,r,r+1,ink);oval(dx,-33,r-.7,r+.1,'#fff9ea');oval(dx+1,-32.5,r*.53,r*.69,ink);oval(dx+1.5,-34,1,1,'white')}
+ shape('M-3 -27 Q0 -23 4 -27 Q1 -25 -3 -27 Z',ink,.8);g.restore()
+}
+function point(i){return [24+i*30,Math.round(100+7*Math.sin(i*.74))]}
 function draw(){rect(0,0,420,146,'#756296');for(let i=0;i<43;i++)rect(i*71%420,i*37%64,1+(i%3===0),1,'#ffdeb5');rect(319,9,21,19,'#ffe9a6');rect(322,7,15,23,'#ffe9a6');
 for(let j=0;j<3;j++){for(let i=-1;i<8;i++){let x=i*80+j*19,y=26+j*14+(i*i*7)%18;poly([[x-46,103],[x,y],[x+65,103]],shades[j]);if(j===0)poly([[x-10,y+15],[x,y],[x+13,y+15],[x+3,y+10],[x-2,y+13]],'#c9aac5')}}
 rect(0,82,420,64,'#407968');for(let i=0;i<50;i++){let x=i*43%423,y=73+i*17%60;poly([[x-5,y],[x,y-12],[x+5,y]],'#305e58');rect(x-1,y,2,3,'#3c5050')}
 ctx.lineJoin='round';for(const [width,c] of [[23,'#34534f'],[19,'#cc997b'],[14,'#f2c69a']]){ctx.beginPath();for(let i=0;i<=goal;i++){let [x,y]=point(i);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.lineWidth=width;ctx.strokeStyle=c;ctx.stroke()}
 for(let i=0;i<=goal;i++){let [x,y]=point(i);rect(x-2,y-1,4,2,'#b98772')}let [fx,fy]=point(goal);rect(fx+4,fy-31,2,31,'#252c41');for(let j=0;j<8;j++)rect(fx+6+j%4*3,fy-31+Math.floor(j/4)*4,3,4,(j+Math.floor(j/4))%2?'#333349':'#fff4d1');
-let [cx,cy]=point(bot),[px,py]=point(pos);monster(cx+4,cy-5,'#ffad6c','Hornling');monster(px-4,py+7,el('color').value,el('body').value);el('you').textContent='YOU  '+pos+' / 12';el('cpu').textContent='BYTE  '+bot+' / 12';el('trophy').textContent='★ '+(saved.wins||0)+' WINS'}
+let [cx,cy]=point(bot),[px,py]=point(pos);monster(ctx,cx,cy-19,.86,rival);monster(ctx,px,py+37,.89,design);
+const preview=el('portrait').getContext('2d');preview.clearRect(0,0,216,160);monster(preview,108,146,2.15,design);
+el('you').textContent='YOU  '+pos+' / 12';el('cpu').textContent='BYTE  '+bot+' / 12';el('trophy').textContent='★ '+(saved.wins||0)+(saved.wins===1?' WIN':' WINS')}
 function next(){if(review.length&&review[0].due<=answered){[a,b]=review.shift().pair}else{if(!deck.length){for(let i=0;i<=12;i++)if(el('table').value==='mix'||+el('table').value===i)for(let j=0;j<=12;j++)deck.push([i,j]);for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}[a,b]=deck.pop()}clean=true;el('fact').textContent=a+' × '+b+' =';el('answer').value='';el('answer').focus();el('streak').textContent='Boost '+run+' / 3'}
-function start(){pos=bot=turn=run=first=answered=0;deck=[];review=[];misses.clear();active=true;el('garage').hidden=el('finish').hidden=true;el('race').hidden=false;el('msg').textContent='Byte moves on turns. Take your time.';draw();next()}
+function start(){pos=bot=turn=run=first=answered=0;deck=[];review=[];misses.clear();active=true;el('garage').hidden=el('finish').hidden=true;el('race').hidden=false;el('msg').textContent='Race Byte to the flag. Three first-try answers earn a boost!';draw();next()}
 function strategy(){if(!a||!b)return 'Zero groups or zero in each group gives zero.';if(a===1||b===1)return 'One group keeps the other number the same.';let base=a>=10?10:a>=5?5:1;return a===base?'Count '+a+' groups of '+b+', or count by '+a+' a total of '+b+' times.':'Start with '+base+' × '+b+' = '+base*b+'. Add '+(a-base)+' more group'+(a-base===1?'':'s')+' of '+b+'.'}
 function helped(){clean=false;run=0;misses.add(a+' × '+b);el('streak').textContent='Boost 0 / 3'}
 el('hint').onclick=()=>{helped();el('msg').textContent=strategy();el('answer').focus()};
@@ -33,5 +98,5 @@ if(turn%4!==0)bot=Math.min(goal,bot+1);
 let message;if(correct){answered++;if(clean){first++;run++}else review.push({due:answered+2,pair:[a,b]});let boost=run===3;if(boost)run=0;pos=Math.min(goal,pos+(boost?2:1));message=a+' × '+b+' = '+a*b+'. '+(boost?'Boost! Two stones!':'One stone forward!')}else{helped();message='Try again. '+strategy()+' '+a+' × '+b+' = '+a*b+'. Type it to move.'}draw();
 if(pos===goal||bot===goal){active=false;let win=pos===goal&&bot<goal;if(win)saved.wins=(saved.wins||0)+1;save();draw();el('race').hidden=true;el('finish').hidden=false;el('result').textContent=win?'You won the rally!':pos===goal?'Photo finish! You tied.':'Byte reached the flag!';el('stats').textContent=first+' facts solved without help on the first try. '+(misses.size?'Practice next: '+[...misses].join(', ')+'.':'Every fact was a clean answer!');el('again').focus();return}
 el('msg').textContent=message;if(correct)next();else{el('answer').select();el('answer').focus()}};
-el('start').onclick=el('again').onclick=start;el('edit').onclick=()=>{el('finish').hidden=true;el('garage').hidden=false;pos=bot=0;draw();el('body').focus()};draw()
+el('start').onclick=el('again').onclick=start;el('edit').onclick=()=>{el('finish').hidden=true;el('garage').hidden=false;pos=bot=0;draw();el('parts').querySelector('button').focus()};draw()
 </script></html>
