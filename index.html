@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Monster Rally • Multiplication Arcade</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Monster Rally • Math Arcade</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#141529;color:#fff9ea;font:17px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:22px 16px 50px}header,.split{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #45445c;padding-bottom:14px;font:bold 14px monospace;letter-spacing:1px}header b{color:#a2f09c}h1{font:1000 clamp(42px,8vw,84px)/.95 system-ui;letter-spacing:-.07em;margin:25px 0 20px;text-transform:uppercase}h1 span{color:#bb9aff}h2{font-size:25px;margin:0 0 12px;letter-spacing:-.04em}p{margin:8px 0 14px;color:#dedbea}.stage{position:relative;border:3px solid #787293;border-radius:16px;overflow:hidden;background:#254959}canvas{width:100%;display:block;image-rendering:pixelated}.bar{background:#242338;padding:10px 16px;font:bold 14px monospace;display:flex;justify-content:space-between;gap:8px}.panel{background:#24243b;border:1px solid #49465e;border-radius:14px;padding:20px;margin-top:14px}.options{display:flex;gap:14px;flex-wrap:wrap;align-items:end}label{display:grid;gap:5px;font-size:14px;font-weight:700}button,select,input{font:inherit;border-radius:8px;border:1px solid #78738e;background:#32324b;color:white;padding:10px;min-height:44px}button{cursor:pointer;font-weight:800}button.primary{background:#b7f692;color:#192c21;border-color:#b7f692;padding-inline:22px}button:hover{filter:brightness(1.12)}:focus-visible{outline:3px solid #ffd473;outline-offset:2px}#fact{font-size:clamp(32px,6vw,54px);font-weight:900}input{width:96px;background:#18182b;font-size:24px}form{display:flex;gap:12px;align-items:center;flex-wrap:wrap}#msg{color:#ffdf91;font-weight:650}[hidden]{display:none!important}small{color:#c6bfd8}
 
@@ -16,17 +16,26 @@
 .launch{margin-top:14px;border-top:1px solid #504a62;padding-top:14px;display:flex;align-items:end;justify-content:space-between;gap:10px}
 #garage{margin-bottom:14px}#garage h2{margin:0 0 14px}main:has(#garage:not([hidden])) .stage{display:none}
 @media(max-width:570px){.workshop{grid-template-columns:1fr;gap:12px}#portrait{height:164px}.panel{padding:16px}.swatches{gap:1px}h1{margin:14px 0}.parts{gap:5px}}
+#clock{font:800 21px monospace;color:#b7f692}#clock.urgent{color:#ffbd81}.launch{flex-wrap:wrap}#garage>small{display:block;margin-top:10px}#byteCard{border-top:1px solid #645b78;padding-top:14px}#model{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 16px}#model span{display:inline-flex;gap:2px;align-items:center;flex-wrap:wrap;max-width:64px;border:1px solid #716583;border-radius:5px;padding:3px;min-height:14px}#model i{width:7px;height:7px;border-radius:50%;background:#a9ecbc}#model .second i{background:#e1acff}#byteGuess{font-size:20px}
 </style><main><header><b>✦ POCKET ARCADE</b><span id="trophy"></span></header><h1>Monster <span>Rally</span></h1>
 <section class="stage" aria-label="Moonlit mountain race course"><canvas id="map" width="420" height="146" aria-hidden="true"></canvas><div class="bar"><span id="you">YOU · START</span><span id="cpu">BYTE · START</span></div></section>
-<section class="panel" id="garage"><h2>Monster workshop</h2><div class="workshop"><div class="portrait"><canvas id="portrait" width="216" height="160" role="img" aria-label="Your monster"></canvas></div><div class="parts" id="parts"></div></div><div class="launch"><label>Practice<select id="table"><option value="mix">Mixed 0–12</option></select></label><button id="start" class="primary">Start race ▶</button></div></section>
-<section id="race" class="panel" hidden><div class="split"><h2>Your move</h2><small id="streak"></small></div><form id="quiz"><label id="fact" for="answer"></label><input id="answer" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" required autocomplete="off"><button class="primary">Go ▶</button><button type="button" id="hint">Hint</button></form><p role="status" id="msg"></p></section>
+<section class="panel" id="garage"><h2>Monster workshop</h2><div class="workshop"><div class="portrait"><canvas id="portrait" width="216" height="160" role="img" aria-label="Your monster"></canvas></div><div class="parts" id="parts"></div></div><div class="launch"><label>Game<select id="mode"><option value="times">Multiplication</option><option value="plus">Addition</option></select></label><label>Practice<select id="table"><option value="mix">Mixed 0–12</option></select></label><button id="start" class="primary">Start race ▶</button></div><small>Seven seconds per question. Three correct answers in a row earn a boost.</small></section>
+<section id="race" class="panel" hidden><div class="split"><h2 id="turnTitle">Your move</h2><b id="clock" role="timer"></b><small id="streak"></small></div><form id="quiz"><label id="fact" for="answer"></label><input id="answer" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" required autocomplete="off"><button class="primary">Go ▶</button></form><p role="status" id="msg"></p><div id="byteCard" hidden><strong id="byteGuess"></strong><p id="explain"></p><div id="model" aria-hidden="true"></div><button class="primary" id="advance">Next question ▶</button></div></section>
 <section id="finish" class="panel" hidden><h2 id="result"></h2><p id="stats"></p><button class="primary" id="again">Race again ▶</button> <button id="edit">Garage</button></section></main>
 <script>
 const el=id=>document.getElementById(id), ctx=el('map').getContext('2d'), goal=12;
 const shades=['#6c529e','#927bb3','#547884'];let pos=0,bot=0,turn=0,run=0,first=0,answered=0,clean=true,a,b,deck=[],review=[],misses=new Set(),active=false,saved={};
 try{saved=JSON.parse(localStorage.monsterRally||'{}')||{}}catch{}
 function save(){try{localStorage.monsterRally=JSON.stringify(saved)}catch{}}
-for(let i=0;i<=12;i++)el('table').add(new Option(i+' times table',i));
+el('mode').value=saved.mode==='plus'?'plus':'times';
+function labelTables(){
+ const value=el('table').value;
+ el('table').length=1;
+ for(let i=0;i<=12;i++)el('table').add(new Option(el('mode').value==='plus'?'Add '+i:i+' times table',i));
+ el('table').value=value||'mix';
+}
+labelTables();
+el('mode').onchange=()=>{saved.mode=el('mode').value;labelTables();save()};
 const options={head:['Sprout','Hornling','Bunny','Cyclops'],body:['Puff','Scales','Robot'],legs:['Boots','Talons','Tentacles']};
 const palette={Lime:'#97fa93',Berry:'#ffa1bd',Glacier:'#9cdeff',Grape:'#d1a3ff',Gold:'#ffd577'};
 const design={head:'Sprout',body:'Puff',legs:'Boots',hair:'Berry',skin:'Lime'};
@@ -88,15 +97,72 @@ for(let i=0;i<=goal;i++){let [x,y]=point(i);rect(x-2,y-1,4,2,'#b98772')}let [fx,
 let [cx,cy]=point(bot),[px,py]=point(pos);monster(ctx,cx,cy-19,.86,rival);monster(ctx,px,py+37,.89,design);
 const preview=el('portrait').getContext('2d');preview.clearRect(0,0,216,160);monster(preview,108,146,2.15,design);
 el('you').textContent='YOU  '+pos+' / 12';el('cpu').textContent='BYTE  '+bot+' / 12';el('trophy').textContent='★ '+(saved.wins||0)+(saved.wins===1?' WIN':' WINS')}
-function next(){if(review.length&&review[0].due<=answered){[a,b]=review.shift().pair}else{if(!deck.length){for(let i=0;i<=12;i++)if(el('table').value==='mix'||+el('table').value===i)for(let j=0;j<=12;j++)deck.push([i,j]);for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}[a,b]=deck.pop()}clean=true;el('fact').textContent=a+' × '+b+' =';el('answer').value='';el('answer').focus();el('streak').textContent='Boost '+run+' / 3'}
-function start(){pos=bot=turn=run=first=answered=0;deck=[];review=[];misses.clear();active=true;el('garage').hidden=el('finish').hidden=true;el('race').hidden=false;el('msg').textContent='Race Byte to the flag. Three first-try answers earn a boost!';draw();next()}
-function strategy(){if(!a||!b)return 'Zero groups or zero in each group gives zero.';if(a===1||b===1)return 'One group keeps the other number the same.';let base=a>=10?10:a>=5?5:1;return a===base?'Count '+a+' groups of '+b+', or count by '+a+' a total of '+b+' times.':'Start with '+base+' × '+b+' = '+base*b+'. Add '+(a-base)+' more group'+(a-base===1?'':'s')+' of '+b+'.'}
-function helped(){clean=false;run=0;misses.add(a+' × '+b);el('streak').textContent='Boost 0 / 3'}
-el('hint').onclick=()=>{helped();el('msg').textContent=strategy();el('answer').focus()};
-el('quiz').onsubmit=e=>{e.preventDefault();if(!active)return;turn++;let correct=Number(el('answer').value)===a*b;
-if(turn%4!==0)bot=Math.min(goal,bot+1);
-let message;if(correct){answered++;if(clean){first++;run++}else review.push({due:answered+2,pair:[a,b]});let boost=run===3;if(boost)run=0;pos=Math.min(goal,pos+(boost?2:1));message=a+' × '+b+' = '+a*b+'. '+(boost?'Boost! Two stones!':'One stone forward!')}else{helped();message='Try again. '+strategy()+' '+a+' × '+b+' = '+a*b+'. Type it to move.'}draw();
-if(pos===goal||bot===goal){active=false;let win=pos===goal&&bot<goal;if(win)saved.wins=(saved.wins||0)+1;save();draw();el('race').hidden=true;el('finish').hidden=false;el('result').textContent=win?'You won the rally!':pos===goal?'Photo finish! You tied.':'Byte reached the flag!';el('stats').textContent=first+' facts solved without help on the first try. '+(misses.size?'Practice next: '+[...misses].join(', ')+'.':'Every fact was a clean answer!');el('again').focus();return}
-el('msg').textContent=message;if(correct)next();else{el('answer').select();el('answer').focus()}};
+let phase='garage', deadline=0, ticker, byteTimer, wrong=0, timeouts=0, missTurn=0;
+function adding(){return el('mode').value==='plus'}
+function answerFor(x,y){return adding()?x+y:x*y}
+function fact(x,y){return x+(adding()?' + ':' × ')+y}
+function worked(x,y){
+ const total=answerFor(x,y);
+ if(adding()){
+  const large=Math.max(x,y),small=Math.min(x,y),gap=10-large;
+  if(small===0)return 'Adding zero keeps '+large+' the same.';
+  if(gap>0&&small>=gap)return large+' + '+gap+' makes 10. Add the remaining '+(small-gap)+' to get '+total+'.';
+  if(large===small)return 'Double '+large+': '+large+' + '+large+' = '+total+'.';
+  return 'Start at '+large+' and count on '+small+': '+Array.from({length:small},(_,i)=>large+i+1).join(', ')+'.';
+ }
+ if(!x||!y)return 'With '+x+' groups of '+y+', there are zero dots.';
+ if(x===1||y===1)return 'One times any number gives that number.';
+ const base=x>10?10:x>5?5:x-1;
+ return base+' groups of '+y+' make '+base*y+'. Add '+(x-base)+' more group'+(x-base===1?'':'s')+' of '+y+' to get '+total+'.';
+}
+function showModel(x,y){
+ const box=el('model');box.replaceChildren();
+ const sizes=adding()?[x,y]:Array(x).fill(y);
+ if(!sizes.length){box.textContent='0 groups';return}
+ sizes.forEach((n,index)=>{const group=document.createElement('span');if(adding()&&index)group.className='second';if(!n)group.textContent='0';for(let i=0;i<n;i++)group.append(document.createElement('i'));box.append(group)});
+}
+function next(){
+ if(phase==='player'||phase==='byte')return;
+ if(review.length&&review[0].due<=turn){[a,b]=review.shift().pair}
+ else{
+  if(!deck.length){
+   for(let i=0;i<=12;i++)if(el('table').value==='mix'||+el('table').value===i)for(let j=0;j<=12;j++)deck.push([i,j]);
+   for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  }
+  [a,b]=deck.pop()
+ }
+ phase='player';el('byteCard').hidden=true;el('quiz').hidden=false;el('clock').hidden=false;
+ el('clock').classList.remove('urgent');el('clock').textContent='7s';el('turnTitle').textContent='Your turn';
+ el('msg').textContent='';el('fact').textContent=fact(a,b)+' =';el('answer').value='';el('answer').focus();
+ el('streak').textContent='Boost '+run+' / 3';deadline=performance.now()+7000;
+ ticker=setInterval(()=>{const left=Math.ceil((deadline-performance.now())/1000);if(left<=0){resolveTurn(true);return}el('clock').textContent=left+'s';el('clock').classList.toggle('urgent',left<=2)},80);
+}
+function start(){clearInterval(ticker);clearTimeout(byteTimer);pos=bot=turn=run=first=wrong=timeouts=0;deck=[];review=[];misses.clear();phase='ready';missTurn=2+Math.floor(Math.random()*2);
+ el('garage').hidden=el('finish').hidden=true;el('race').hidden=false;draw();next()}
+function resolveTurn(expired){
+ if(phase!=='player')return;phase='byte';clearInterval(ticker);turn++;
+ const total=answerFor(a,b),correct=!expired&&Number(el('answer').value)===total;
+ let note;
+ if(correct){first++;run++;const boost=run===3;if(boost)run=0;pos=Math.min(goal,pos+(boost?2:1));note=(boost?'Boost! Two stones. ':'One stone! ')+fact(a,b)+' = '+total+'.'}
+ else{wrong++;if(expired)timeouts++;run=0;misses.add(fact(a,b));review.push({due:turn+2,pair:[a,b]});note=(expired?'Time’s up. ':'Your answer: '+el('answer').value+'. ')+fact(a,b)+' = '+total+'. '+worked(a,b)}
+ el('quiz').hidden=true;el('clock').hidden=true;el('turnTitle').textContent='Byte’s turn';el('msg').textContent=note;
+ el('streak').textContent='Boost '+run+' / 3';el('byteCard').hidden=false;el('advance').hidden=true;el('model').replaceChildren();el('explain').textContent='';
+ const x=el('table').value==='mix'?Math.floor(Math.random()*13):Number(el('table').value),y=Math.floor(Math.random()*13);
+ el('byteGuess').textContent='Byte is solving '+fact(x,y)+'…';draw();
+ byteTimer=setTimeout(()=>{const miss=turn===missTurn,answer=answerFor(x,y),guess=miss?answer+(adding()?1:Math.max(1,y)):answer;
+  if(miss)missTurn=turn+3+Math.floor(Math.random()*3);else bot=Math.min(goal,bot+1);
+  el('byteGuess').textContent='Byte says “'+fact(x,y)+' = '+guess+'.”';
+  el('explain').textContent=(miss?'Oops! Byte stays put. '+fact(x,y)+' = '+answer+'. ':'Correct! Byte moves one stone. ')+worked(x,y);
+  showModel(x,y);draw();phase='review';el('advance').textContent=pos===goal||bot===goal?'Race results ▶':'Next question ▶';el('advance').hidden=false;el('advance').focus();
+ },900)
+}
+el('quiz').onsubmit=e=>{e.preventDefault();resolveTurn(performance.now()>=deadline)};
+el('advance').onclick=()=>{
+ if(phase!=='review')return;if(pos<goal&&bot<goal){next();return}
+ phase='finish';const win=pos===goal&&bot<goal;if(win)saved.wins=(saved.wins||0)+1;save();draw();el('race').hidden=true;el('finish').hidden=false;
+ el('result').textContent=win?'You won the rally!':pos===goal?'Photo finish! You tied.':'Byte reached the flag!';
+ el('stats').textContent=first+' correct · '+wrong+' wrong (including '+timeouts+' timed out). '+(misses.size?'Practice next: '+[...misses].join(', ')+'.':'You got every answer right!');
+ el('again').focus()
+};
 el('start').onclick=el('again').onclick=start;el('edit').onclick=()=>{el('finish').hidden=true;el('garage').hidden=false;pos=bot=0;draw();el('parts').querySelector('button').focus()};draw()
 </script></html>
