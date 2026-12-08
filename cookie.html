@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cookie Lab · Pocket Arcade</title><style>
 *{box-sizing:border-box}body{margin:0;background:#fff3df;color:#3e292c;font:16px/1.4 system-ui,sans-serif}main{max-width:820px;margin:auto;padding:14px}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{font:bold 13px monospace;border-bottom:2px solid #d8bba6;padding:8px 0}a{color:#704747}h1{font:900 clamp(38px,8vw,65px)/1 Georgia;margin:18px 0;color:#904044}h2{margin:0 0 8px;font:800 26px Georgia}p{margin:7px 0 12px}.card{background:#fffdfa;border:2px solid #dfc8b7;border-radius:16px;padding:16px;margin:10px 0}.tracks,.keys,.picks{display:grid;gap:8px}.tracks{grid-template-columns:1fr 1fr}.tracks button{text-align:left;background:#f6d1b2}.tracks button+button{background:#c2e7dd}.tracks small{display:block;font-weight:500}button,select{touch-action:manipulation;font:inherit;font-weight:700;color:#442f32;background:#fff7eb;border:1px solid #b79988;border-radius:9px;padding:9px;min-height:46px;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #146c76;outline-offset:2px}.go{background:#763b42;color:white}.picks{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}label{display:grid;gap:3px;font-size:14px}.sample{text-align:center;background:#ffe8cc;border-radius:12px;padding:8px}.art{display:inline-grid;place-items:center;width:85px;height:82px;background:var(--base);border:4px solid #9d683e;border-radius:47% 52% 45% 50%;box-shadow:inset -5px -5px #0002;font-size:30px;letter-spacing:-4px}.box{border-radius:8px;border-color:#714b48;background:linear-gradient(90deg,transparent 42%,var(--ribbon) 42% 58%,transparent 58%),var(--base)}.work{display:grid;grid-template-columns:1fr minmax(200px,.8fr);gap:16px}.board{white-space:pre;font:700 24px/1.18 ui-monospace,monospace;background:#f4ece0;border-radius:8px;padding:10px;margin:6px 0;text-align:center}.keys{grid-template-columns:repeat(3,1fr)}.keys button{font-size:21px;min-height:48px}.entry{display:block;border:2px solid #aa7969;text-align:right;font:bold 26px monospace;padding:6px 12px;margin:6px 0;border-radius:8px;min-height:45px}.log{max-height:110px;overflow:auto}.award{display:inline-block;background:#f3e5d6;border-radius:10px;padding:7px;margin:3px}.muted{color:#6a5151;font-size:14px}[hidden]{display:none!important}@media(max-width:570px){.work{grid-template-columns:1fr;gap:3px}.card{padding:11px}body:has(#play:not([hidden])) h1{display:none}.board{font-size:20px}.keys{gap:5px}.tracks{grid-template-columns:1fr}.log{max-height:55px}}
-</style><main><nav><b>✦ POCKET ARCADE</b><a href="./">Monster Rally</a></nav><h1>Cookie Lab</h1><section id="home" class="card"><h2>Choose your kitchen</h2><div class="tracks"><button id="bake">🍪 Bake Shop<small>Multiply to fill cookie trays</small></button><button id="pack">🎁 Cookie Counter<small>Use long division to pack boxes</small></button></div></section>
+.work>div{min-width:0}.board{display:grid;grid-template-columns:minmax(54px,1fr) repeat(var(--cols),minmax(0,46px));gap:3px;justify-content:center;align-items:center;white-space:normal;padding:6px}.board .label{text-align:left;font:600 12px/1.1 system-ui}.place{font:600 11px system-ui;color:#73554c}.board button{height:44px;min-height:44px;padding:0;font:700 20px monospace}.slot{background:white;border:1px dashed #936f60}.chosen{background:#d0efe9;border:2px solid #17675e}.filled{color:#17675e}.given,.filled{font:700 21px monospace}.work{grid-template-columns:minmax(0,1.6fr) minmax(180px,1fr)}@media(max-width:570px){.work{grid-template-columns:1fr}.work>div:nth-child(2){position:sticky;bottom:0;background:#fffdfa;padding:4px 0}.board{grid-template-columns:minmax(55px,1fr) repeat(var(--cols),minmax(0,46px))}}</style><main><nav><b>✦ POCKET ARCADE</b><a href="./">Monster Rally</a></nav><h1>Cookie Lab</h1><section id="home" class="card"><h2>Choose your kitchen</h2><div class="tracks"><button id="bake">🍪 Bake Shop<small>Multiply to fill cookie trays</small></button><button id="pack">🎁 Cookie Counter<small>Use long division to pack boxes</small></button></div></section>
 <section id="setup" class="card" hidden><div class="row"><h2 id="title"></h2><button class="back">Change track</button></div><div class="sample" id="preview"></div><div class="picks" id="picks"></div><label>Order level<select id="level"></select></label><p><button class="go" id="start">Start order ▶</button></p><h3 id="collection"></h3><div id="shelf"></div></section>
-<section id="play" class="card" hidden><div class="row"><h2 id="station"></h2><small id="progress"></small></div><p id="order"></p><div class="work"><div><div class="board" id="board"></div><div class="muted log" id="log"></div><strong id="prompt"></strong><p role="status" id="feedback"></p></div><div><output class="entry" aria-label="Your answer" id="entry"></output><div class="keys" id="keys"></div><button id="hint">Hint</button></div></div></section>
+<section id="play" class="card" hidden><div class="row"><h2 id="station"></h2><small id="progress"></small></div><p id="order"></p><div class="work"><div><strong id="prompt"></strong><div class="board" id="board" aria-label="Place value worksheet"></div><p role="status" id="feedback"></p></div><div><div class="keys" id="keys"></div><button id="hint">Hint</button></div></div></section>
 <section id="reward" class="card" hidden><h2 id="result"></h2><p id="summary"></p><div id="finished" class="sample"></div><p id="saved"></p><button id="again" class="go">Take another order</button> <button class="back">Choose track</button></section></main>
 <script>
 const $=id=>document.getElementById(id);
@@ -16,26 +16,92 @@ function page(id){for(const key of ['home','setup','play','reward'])$(key).hidde
 function data(){return profile[track]||=( {levelsDone:{},items:[],level:0} )}
 function art(where){const p=[...$('picks').querySelectorAll('select')].map(s=>s.selectedIndex);const box=track==='pack';const piece=document.createElement('span');piece.className='art'+(box?' box':'');piece.style.setProperty('--base',(box?['#ffc29d','#a7ddcc','#dabeee']:['#efc384','#986548','#eeb2b9'])[p[0]]);piece.style.setProperty('--ribbon',['#c65a70','#40869a','#e7bf4c'][p[1]]);piece.textContent=box?['💗','⭐','🌼'][p[2]]:['🍫','🍒','🥜'][p[1]]+['⭐','🌈','❄️'][p[2]];$(where).replaceChildren(piece)}
 function setup(k){track=k;const cfg=kitchens[k],d=data();$('title').textContent=cfg.name;$('collection').textContent=cfg.book;$('shelf').replaceChildren();for(const item of d.items.slice(-8).reverse()){const badge=document.createElement('span');badge.className='award';badge.textContent=item;$('shelf').append(badge)}if(!d.items.length)$('shelf').textContent='Finish an order to add your first creation.';$('level').replaceChildren();cfg.levels.forEach((v,i)=>$('level').add(new Option(v,i)));$('level').value=d.level;$('picks').replaceChildren();cfg.labels.forEach((name,i)=>{const label=document.createElement('label'),select=document.createElement('select');label.textContent=name;for(const v of cfg.choices[i])select.add(new Option(v));select.selectedIndex=d.design?.[i]||0;select.onchange=()=>art('preview');label.append(select);$('picks').append(label)});art('preview');page('setup')}
-function step(prompt,value,hint,board,record){steps.push({prompt,value,hint,board,record})}
-function mul(){let n=rand(level%2?101:12,level%2?348:89),m=level<2?rand(2,9):rand(12,38),rows=[],total=n*m;
- $('order').textContent=m+' trays need '+n+' cookies each. How many cookies should you bake?';
- const width=String(total).length+2, aligned=v=>String(v).padStart(width);
- const grid=()=>[aligned(n),aligned('× '+m),'─'.repeat(width),...rows.map(aligned)].join('\n');
- for(const [place,digit] of [...String(m)].reverse().entries()){let carry=0;const digits=[...String(n)].reverse();for(let j=0;j<digits.length;j++){const v=Number(digits[j])*Number(digit)+carry;
- const question=digits[j]+' × '+digit+(carry?' + '+carry:'');if(!(data().levelsDone[level]>=2))step(question+' = ?',v,'Multiply the digits first, then add any carry.',grid(),question+' = '+v+(j<digits.length-1?' · write '+v%10+', carry '+Math.floor(v/10):''));carry=Math.floor(v/10)}
- const factor=Number(digit)*10**place,partial=n*factor;step('How many cookies for '+factor+' trays?',partial,place?'This is the tens row. Shift the product one place left.':'Read your digits from the last column back to the first.',grid(),n+' × '+factor+' = '+partial);rows.push(partial)}
- if(rows.length>1)step('Add both rows. How many cookies altogether?',total,rows.join(' + ')+' = ?',grid(),'Total: '+total);solution=total+' cookies baked.'}
-function div(){let d=level===4?rand(11,19):rand(2,9),low=level===0?10:100,high=level===0?99:999;let q=level===2?rand(Math.ceil(10/d),Math.floor(99/d))*10:rand(Math.ceil(low/d),Math.floor((high-d)/d));let remainder=level===3?rand(1,d-1):0;let n=d*q+remainder,digits=String(n),part=0,quot='',started=false;
- $('order').textContent='Pack '+n+' cookies, '+d+' per box. Find the full boxes and any leftover cookies.';
- const grid=(i,text)=>(' '.repeat(String(d).length+3)+quot.padStart(i,' ')+'\n'+d+' ⟌ '+digits+'\n'+text);
- for(let i=0;i<digits.length;i++){const brought=part*10+Number(digits[i]);if(started&&!(data().levelsDone[level]>=2))step('Bring down '+digits[i]+'. What number do you have now?',brought,'Put '+digits[i]+' to the right of the remainder '+part+'.',grid(i,'Remainder: '+part),'Bring down → '+brought);part=brought;if(!started&&part<d)continue;started=true;let digit=Math.floor(part/d),product=digit*d,rest=part-product;
- step('How many times does '+d+' fit into '+part+'?',digit,'Choose the largest digit whose product with '+d+' is at most '+part+'.',grid(i,'Divide '+part),digit+' in the '+(['ones','tens','hundreds'][digits.length-1-i])+' place');quot+=digit;
- step('Multiply back: '+digit+' × '+d+' = ?',product,'Use the quotient digit you just wrote.',grid(i+1,'Working with '+part),'Multiply back → '+product);
- step('Subtract: '+part+' − '+product+' = ?',rest,'This remainder must be smaller than '+d+'.',grid(i+1,part+' − '+product),rest+' left');part=rest}
- step('How many full boxes can you deliver?',q,'Read the quotient above the division bar.',grid(digits.length,'Remainder: '+part),q+' full boxes');solution=q+' full boxes delivered, '+remainder+' cookies left over.'}
-function start(){level=+$('level').value;steps=[];records=[];index=0;attempted=false;const picks=[...$('picks').querySelectorAll('select')];decoration=picks.map(s=>s.value).join(' · ');data().design=picks.map(s=>s.selectedIndex);data().level=level;track==='bake'?mul():div();$('station').textContent=kitchens[track].name;page('play');render()}
-function render(){let s=steps[index];typed='';$('entry').textContent='?';$('board').textContent=s.board;$('progress').textContent='Step '+(index+1)+' / '+steps.length;$('prompt').textContent=s.prompt;$('log').textContent=records.slice(-4).join('  •  ');$('feedback').textContent='';$('hint').hidden=false}
-function key(k){if($('play').hidden)return;if(k==='Delete')typed=typed.slice(0,-1);else if(k==='Enter'){if(!typed)return;const s=steps[index];if(+typed!==s.value){attempted=true;$('feedback').textContent='Try this step again. '+s.hint;typed='';$('entry').textContent='?';return}records.push(s.record);if(++index===steps.length){const d=data();d.items.push(decoration);d.levelsDone[level]=(d.levelsDone[level]||0)+1;let stored=true;try{localStorage.cookieLabV1=JSON.stringify(profile)}catch{stored=false}art('finished');$('result').textContent=track==='bake'?'Fresh from the oven!':'Delivery ready!';$('summary').textContent=solution;$('saved').textContent=decoration+(stored?' · Saved to your '+kitchens[track].book.toLowerCase()+'.':' · Available for this visit.');page('reward');return}render();return}else if(/^\d$/.test(k)&&typed.length<6)typed+=k;$('entry').textContent=typed||'?'}
+let sheet, columns, selected, entered;
+const places=['ones','tens','hundreds','thousands','ten-thousands'];
+function row(label,mark=''){
+ const r={label,mark,cells:Array(columns).fill(null)};
+ sheet.push(r);return r;
+}
+function printed(r,p,n){r.cells[p]={text:String(n)}}
+function number(r,n,end=0){[...String(n)].reverse().forEach((v,i)=>printed(r,end+i,v))}
+function blank(r,p,value,prompt,hint){
+ const cell={text:'',editable:true};r.cells[p]=cell;
+ steps.push({cell,value,prompt,hint,location:r.label+', '+places[p]+' column'});
+}
+function mul(){
+ const n=rand(level%2?101:12,level%2?348:89),m=level<2?rand(2,9):rand(12,38);
+ const top=[...String(n)].reverse().map(Number),bottom=[...String(m)].reverse().map(Number);
+ columns=String(n*m).length;
+ const carries=bottom.map((_,i)=>row(i?'Carry · tens row':'Carry · ones row'));
+ number(row('Cookies per tray'),n);number(row('Trays','×'),m);
+ const products=[];
+ bottom.forEach((factor,i)=>{
+  const r=row(bottom.length===1?'Product':i?'Tens product':'Ones product',i?'＋':'');
+  products.push(n*factor*10**i);
+  if(i)blank(r,0,0,'Start the tens row. Where does the placeholder zero go?','The tens product begins one column to the left. Put zero in its ones box.');
+  let carry=0;
+  top.forEach((digit,j)=>{
+   const p=i+j,v=digit*factor+carry,expression=digit+' × '+factor+(carry?' + '+carry:'');
+   blank(r,p,v%10,expression+' = ? Place the ones digit of that result.','Use the '+places[p]+' box in the '+r.label.toLowerCase()+'.');
+   carry=Math.floor(v/10);
+   if(carry && j<top.length-1)blank(carries[i],p+1,carry,'Where does the carry from '+expression+' go?','Write the tens digit of your result in the carry row, one column left.');
+   if(carry && j===top.length-1)blank(r,p+1,carry,'Place the remaining digit to finish this product.','Use the next column to the left in the same product row.');
+  });
+ });
+ if(products.length===2){
+  const c=row('Addition carry'),sum=row('Total','＝');let carry=0;
+  for(let p=0;p<columns;p++){
+   const [a,b]=products.map(v=>Math.floor(v/10**p)%10),v=a+b+carry;
+   blank(sum,p,v%10,'Add the '+places[p]+' column: '+a+' + '+b+(carry?' + '+carry:'')+'. Place the result digit.','Write the ones digit of the column sum in the total row.');
+   carry=Math.floor(v/10);if(carry)blank(c,p+1,carry,'Carry into the next addition column.','Place the carry one column left in the addition carry row.');
+  }
+ }
+ $('order').textContent=m+' trays need '+n+' cookies each. How many cookies should you bake?';solution=n*m+' cookies baked.';
+}
+function div(){
+ const d=level===4?rand(11,19):rand(2,9),low=level?100:10,high=level?999:99;
+ const q=level===2?rand(Math.ceil(10/d),Math.floor(99/d))*10:rand(Math.ceil(low/d),Math.floor((high-d)/d));
+ const rem=level===3?rand(1,d-1):0,n=q*d+rem,digits=[...String(n)].map(Number);
+ columns=digits.length;const quotient=row('Quotient');number(row('Dividend',d+' ⟌'),n);
+ let rest=0,started=false,last;
+ function write(r,p,v,prompt){[...String(v)].reverse().forEach((ch,i)=>blank(r,p+i,+ch,prompt+' Place the '+places[i]+' digit of your result.','Line up the right edge with the dividend digit you are working under.'))}
+ digits.forEach((digit,i)=>{
+  const p=columns-i-1,part=rest*10+digit;
+  if(started)blank(last,p,digit,'Bring down the next dividend digit.','Copy the digit straight down beside your remainder.');
+  if(!started&&part<d){rest=part;return}
+  started=true;const k=Math.floor(part/d),product=k*d;
+  blank(quotient,p,k,'How many times does '+d+' fit into '+part+'?','Write the quotient digit directly above the last dividend digit used.');
+  write(row('Multiply back '+(i+1),'−'),p,product,k+' × '+d+' = ?');
+  rest=part-product;last=row(i===digits.length-1?'Remainder':'Difference '+(i+1));write(last,p,rest,part+' − '+product+' = ?');
+ });
+ $('order').textContent='Pack '+n+' cookies, '+d+' per box. Find the full boxes and any leftover cookies.';solution=q+' full boxes delivered, '+rem+' cookies left over.';
+}
+function draw(){
+ const board=$('board');board.replaceChildren();board.style.setProperty('--cols',columns);
+ const add=(tag,txt,cls)=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt;board.append(e);return e};
+ add('span','','');for(let p=columns-1;p>=0;p--)add('small',['1','10','100','1k','10k'][p],'place');
+ sheet.forEach(r=>{add('small',r.label+' '+r.mark,'label');for(let p=columns-1;p>=0;p--){
+ const c=r.cells[p];if(!c?.editable||c.done){add('span',c?.text||'',c?.done?'filled':'given');continue}
+ const b=add('button',selected===c?entered||'▏':'·',selected===c?'chosen':'slot');
+ b.setAttribute('aria-label',r.label+', '+places[p]+' column');b.setAttribute('aria-pressed',String(selected===c));
+ b.onclick=()=>{selected=c;entered='';$('feedback').textContent='';draw()};
+ }});
+}
+function render(){selected=null;entered='';$('progress').textContent='Step '+(index+1)+' / '+steps.length;$('prompt').textContent=steps[index].prompt;$('feedback').textContent='Tap a box, then use the number pad.';draw()}
+function key(k){
+ if($('play').hidden)return;
+ if(!selected){$('feedback').textContent='Choose a worksheet box first.';return}
+ if(k==='Delete')entered='';
+ else if(k==='Enter'){
+ const s=steps[index];if(!entered)return;
+ if(selected!==s.cell||Number(entered)!==s.value){$('feedback').textContent=selected!==s.cell?'Check the position. Use the '+s.location+'.':s.hint;entered='';draw();return}
+ selected.text=entered;selected.done=true;
+ if(++index===steps.length){const d=data();d.items.push(decoration);d.levelsDone[level]=(d.levelsDone[level]||0)+1;let stored=true;try{localStorage.cookieLabV1=JSON.stringify(profile)}catch{stored=false}art('finished');$('result').textContent=track==='bake'?'Fresh from the oven!':'Delivery ready!';$('summary').textContent=solution;$('saved').textContent=decoration+(stored?' · Saved to your '+kitchens[track].book.toLowerCase()+'.':' · Available for this visit.');page('reward');return}
+ render();return
+ }else if(/^\d$/.test(k))entered=k;
+ draw()
+}
+function start(){level=+$('level').value;sheet=[];steps=[];records=[];index=0;attempted=false;const picks=[...$('picks').querySelectorAll('select')];decoration=picks.map(s=>s.value).join(' · ');data().design=picks.map(s=>s.selectedIndex);data().level=level;track==='bake'?mul():div();$('station').textContent=kitchens[track].name;page('play');render()}
 for(const k of ['1','2','3','4','5','6','7','8','9','Delete','0','Enter']){let b=document.createElement('button');b.textContent=k==='Delete'?'⌫':k;b.setAttribute('aria-label',k);if(k==='Enter')b.className='go';b.onclick=()=>key(k);$('keys').append(b)}
 document.addEventListener('keydown',e=>{if($('play').hidden||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter'&&document.activeElement.tagName==='BUTTON'&&document.activeElement.closest('#play'))return;if(/^\d$/.test(e.key)||['Enter','Backspace','Delete'].includes(e.key)){e.preventDefault();key(e.key==='Backspace'?'Delete':e.key)}});
 $('hint').onclick=()=>{$('feedback').textContent=steps[index].hint};$('bake').onclick=()=>setup('bake');$('pack').onclick=()=>setup('pack');$('start').onclick=start;$('again').onclick=()=>setup(track);document.querySelectorAll('.back').forEach(b=>b.onclick=()=>page('home'));
